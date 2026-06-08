@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="apple-touch-icon" sizes="180x180" href="favicon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <title>Les Délices de Liel - Restaurant Africain à Brazzaville</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        :root {
+            --brown: #8B4513;
+            --brown-dark: #5C2E0A;
+            --brown-light: #CD853F;
+            --gold: #D4A843;
+            --gold-light: #F5C842;
+            --orange: #E8621A;
+            --cream: #FAF6F0;
+            --text: #1A1008;
+            --text-muted: #7A6050;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* ── CURSOR ── */
+        .cursor {
+            position: fixed;
+            width: 10px; height: 10px;
+            background: var(--gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%,-50%);
+            transition: width .2s, height .2s, background .2s;
+            mix-blend-mode: multiply;
+        }
+        .cursor-ring {
+            position: fixed;
+            width: 36px; height: 36px;
+            border: 1.5px solid var(--gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%,-50%);
+            transition: transform .08s linear, width .3s, height .3s;
+            opacity: .6;
+        }
+        body:hover .cursor { opacity: 1; }
+
+        /* ── NAV ── */
+        header {
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 1000;
+            padding: 1.2rem 0;
+            transition: all .5s ease;
+        }
+        header.scrolled {
+            background: rgba(20, 10, 4, 0.92);
+            backdrop-filter: blur(18px);
+            padding: .8rem 0;
+            border-bottom: 1px solid rgba(212,168,67,.15);
+        }
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--gold);
+            letter-spacing: .03em;
+        }
+        .logo span { color: #fff; font-style: italic; }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2.5rem;
+        }
+        .nav-links a {
+            color: rgba(255,255,255,.75);
+            text-decoration: none;
+            font-size: .85rem;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            font-weight: 500;
+            position: relative;
+            transition: color .3s;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px; left: 0;
+            width: 0; height: 1px;
+            background: var(--gold);
+            transition: width .35s ease;
+        }
+        .nav-links a:hover { color: var(--gold); }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-reserve {
+            background: var(--gold);
+            color: var(--brown-dark) !important;
+            padding: .45rem 1.2rem;
+            border-radius: 2px;
+            font-weight: 500 !important;
+            transition: background .3s !important;
+        }
+        .nav-reserve:hover { background: var(--gold-light) !important; }
+        .nav-reserve::after { display: none !important; }
+
+        /* ── HERO ── */
+        .hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            padding-bottom: 8rem;
+        }
+        .hero-bg {
+            position: absolute; inset: 0;
+            background: url('./many_plats.jpeg') center/cover no-repeat;
+            transform: scale(1.08);
+            transition: transform 8s ease;
+        }
+        .hero-bg.loaded { transform: scale(1); }
+        .hero-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(20,8,3,.75) 0%, rgba(92,46,10,.45) 60%, rgba(20,8,3,.6) 100%);
+        }
+        .hero-grain {
+            position: absolute; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            opacity: .4;
+            pointer-events: none;
+        }
+        .hero-content {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            width: 100%;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            border: 1px solid rgba(212,168,67,.4);
+            color: var(--gold);
+            font-size: .75rem;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            padding: .4rem 1rem;
+            border-radius: 2px;
+            margin-bottom: 1.8rem;
+            opacity: 0;
+            animation: fadeUp .8s .3s forwards;
+        }
+        .hero-badge::before {
+            content: '';
+            width: 20px; height: 1px;
+            background: var(--gold);
+        }
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 7vw, 6rem);
+            color: #fff;
+            line-height: 1.05;
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            animation: fadeUp .9s .5s forwards;
+        }
+        .hero-title em {
+            color: var(--gold);
+            font-style: italic;
+            display: block;
+        }
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: rgba(255,255,255,.7);
+            max-width: 500px;
+            line-height: 1.7;
+            margin-bottom: 2.5rem;
+            opacity: 0;
+            animation: fadeUp .9s .7s forwards;
+        }
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            opacity: 0;
+            animation: fadeUp .9s .9s forwards;
+        }
+        .btn-primary {
+            background: var(--gold);
+            color: var(--brown-dark);
+            padding: .9rem 2rem;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: .9rem;
+            letter-spacing: .06em;
+            border-radius: 2px;
+            transition: all .3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: rgba(255,255,255,.2);
+            transform: translateX(-100%);
+            transition: transform .4s ease;
+        }
+        .btn-primary:hover::before { transform: translateX(0); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(212,168,67,.4); }
+        .btn-ghost {
+            color: rgba(255,255,255,.8);
+            text-decoration: none;
+            font-size: .9rem;
+            letter-spacing: .06em;
+            border-bottom: 1px solid rgba(255,255,255,.3);
+            padding-bottom: 2px;
+            transition: all .3s;
+        }
+        .btn-ghost:hover { color: var(--gold); border-color: var(--gold); }
+        .hero-scroll {
+            position: absolute;
+            bottom: 2.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .5rem;
+            color: rgba(255,255,255,.5);
+            font-size: .7rem;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: fadeUp .8s 1.2s forwards;
+        }
+        .scroll-line {
+            width: 1px;
+            height: 50px;
+            background: linear-gradient(to bottom, rgba(212,168,67,.8), transparent);
+            animation: scrollPulse 2s infinite;
+        }
+        @keyframes scrollPulse {
+            0%, 100% { opacity: 1; transform: scaleY(1); }
+            50% { opacity: .4; transform: scaleY(.7); }
+        }
+
+        /* ── MARQUEE ── */
+        .marquee-section {
+            background: var(--brown-dark);
+            padding: .9rem 0;
+            overflow: hidden;
+            border-top: 1px solid rgba(212,168,67,.2);
+            border-bottom: 1px solid rgba(212,168,67,.2);
+        }
+        .marquee-track {
+            display: flex;
+            gap: 3rem;
+            animation: marquee 22s linear infinite;
+            white-space: nowrap;
+        }
+        .marquee-track:hover { animation-play-state: paused; }
+        .marquee-item {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            color: rgba(212,168,67,.7);
+            font-size: .75rem;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+        .marquee-dot {
+            width: 4px; height: 4px;
+            border-radius: 50%;
+            background: var(--gold);
+        }
+        @keyframes marquee {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* ── STATS ── */
+        .stats {
+            padding: 4rem 0;
+            background: #fff;
+        }
+        .stats-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2px;
+        }
+        .stat-card {
+            padding: 2.5rem 2rem;
+            border-right: 1px solid rgba(0,0,0,.07);
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card:last-child { border-right: none; }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 0; height: 2px;
+            background: var(--gold);
+            transition: width .6s ease;
+        }
+        .stat-card:hover::before { width: 100%; }
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--brown-dark);
+            line-height: 1;
+            margin-bottom: .4rem;
+        }
+        .stat-suffix {
+            color: var(--gold);
+            font-size: 2rem;
+        }
+        .stat-label {
+            font-size: .8rem;
+            color: var(--text-muted);
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+
+        /* ── SECTIONS COMMON ── */
+        section { padding: 6rem 0; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+        .section-eyebrow {
+            font-size: .72rem;
+            letter-spacing: .22em;
+            text-transform: uppercase;
+            color: var(--gold);
+            font-weight: 500;
+            margin-bottom: .8rem;
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+        }
+        .section-eyebrow::before {
+            content: '';
+            display: inline-block;
+            width: 28px; height: 1px;
+            background: var(--gold);
+        }
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            color: var(--brown-dark);
+            line-height: 1.15;
+            margin-bottom: 1rem;
+        }
+        .section-title em { color: var(--brown); font-style: italic; }
+
+        /* ── MENU ── */
+        #menu { background: var(--cream); }
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 3rem;
+        }
+        .menu-filters {
+            display: flex;
+            gap: .5rem;
+        }
+        .filter-btn {
+            padding: .4rem 1rem;
+            border: 1px solid rgba(139,69,19,.2);
+            background: transparent;
+            color: var(--text-muted);
+            font-size: .78rem;
+            letter-spacing: .08em;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all .25s;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: var(--brown-dark);
+            color: var(--gold);
+            border-color: var(--brown-dark);
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5px;
+            background: rgba(0,0,0,.05);
+        }
+        .menu-card {
+            background: var(--cream);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity .6s ease, transform .6s ease;
+        }
+        .menu-card.visible { opacity: 1; transform: translateY(0); }
+        .menu-img-wrap {
+            position: relative;
+            height: 240px;
+            overflow: hidden;
+        }
+        .menu-img-wrap img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform .7s ease;
+        }
+        .menu-card:hover .menu-img-wrap img { transform: scale(1.08); }
+        .menu-card-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(20,8,3,.85) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity .4s;
+        }
+        .menu-card:hover .menu-card-overlay { opacity: 1; }
+        .menu-card-body {
+            padding: 1.4rem;
+        }
+        .menu-card-body h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.15rem;
+            color: var(--brown-dark);
+            margin-bottom: .4rem;
+        }
+        .menu-card-body p {
+            font-size: .85rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: .8rem;
+        }
+        .menu-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .menu-price {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            color: var(--orange);
+            font-weight: 700;
+        }
+        .menu-tag {
+            font-size: .68rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            background: rgba(139,69,19,.08);
+            color: var(--brown);
+            padding: .2rem .6rem;
+            border-radius: 2px;
+        }
+
+        /* ── ABOUT ── */
+        #about {
+            background: var(--brown-dark);
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+        #about::before {
+            content: 'Liel';
+            position: absolute;
+            right: -2rem;
+            top: 50%;
+            transform: translateY(-50%) rotate(-90deg);
+            font-family: 'Playfair Display', serif;
+            font-size: 18rem;
+            color: rgba(255,255,255,.03);
+            pointer-events: none;
+            line-height: 1;
+        }
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5rem;
+            align-items: center;
+        }
+        .about-img-wrap {
+            position: relative;
+        }
+        .about-img-wrap img {
+            width: 100%;
+            height: 480px;
+            object-fit: cover;
+            border-radius: 2px;
+            display: block;
+        }
+        .about-img-accent {
+            position: absolute;
+            bottom: -1.5rem;
+            right: -1.5rem;
+            width: 60%;
+            height: 60%;
+            border: 2px solid rgba(212,168,67,.3);
+            border-radius: 2px;
+            pointer-events: none;
+        }
+        .about-year {
+            position: absolute;
+            top: 1.5rem;
+            left: -2rem;
+            background: var(--gold);
+            color: var(--brown-dark);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: .6rem 1rem;
+            border-radius: 2px;
+            writing-mode: vertical-rl;
+            letter-spacing: .1em;
+        }
+        .about-text .section-title { color: var(--gold); }
+        .about-text .section-eyebrow { color: rgba(212,168,67,.7); }
+        .about-text .section-eyebrow::before { background: rgba(212,168,67,.5); }
+        .about-body {
+            color: rgba(255,255,255,.7);
+            line-height: 1.85;
+            font-size: 1rem;
+        }
+        .about-body p + p { margin-top: 1.2rem; }
+        .about-values {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2.5rem;
+        }
+        .about-value {
+            display: flex;
+            flex-direction: column;
+            gap: .3rem;
+        }
+        .about-value-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--gold);
+            line-height: 1;
+        }
+        .about-value-label {
+            font-size: .75rem;
+            color: rgba(255,255,255,.5);
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+
+        /* ── TESTIMONIALS ── */
+        #testimonials { background: #fff; }
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+        .testimonial-card {
+            padding: 2rem;
+            border: 1px solid rgba(0,0,0,.06);
+            border-radius: 2px;
+            position: relative;
+            transition: border-color .3s, transform .3s;
+        }
+        .testimonial-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-4px);
+        }
+        .testimonial-quote {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            color: var(--gold);
+            line-height: .6;
+            margin-bottom: 1rem;
+        }
+        .testimonial-text {
+            font-size: .9rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+            font-style: italic;
+            margin-bottom: 1.5rem;
+        }
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+        }
+        .author-avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .85rem;
+            font-weight: 500;
+            color: var(--brown-dark);
+        }
+        .author-name {
+            font-size: .85rem;
+            font-weight: 500;
+            color: var(--brown-dark);
+        }
+        .author-loc {
+            font-size: .75rem;
+            color: var(--text-muted);
+        }
+        .stars { color: var(--gold); font-size: .75rem; margin-bottom: .8rem; }
+
+        /* ── CONTACT ── */
+        #contact { background: var(--cream); }
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            margin-top: 3rem;
+        }
+        .contact-info { display: flex; flex-direction: column; gap: 2rem; }
+        .contact-card {
+            display: flex;
+            gap: 1.2rem;
+            align-items: flex-start;
+        }
+        .contact-icon {
+            width: 44px; height: 44px;
+            background: var(--brown-dark);
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .contact-card h4 {
+            font-size: .75rem;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--gold);
+            font-weight: 500;
+            margin-bottom: .3rem;
+        }
+        .contact-card p {
+            font-size: .9rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .hours-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: .4rem .8rem;
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: var(--brown-dark);
+            border-radius: 2px;
+        }
+        .hours-day {
+            font-size: .8rem;
+            color: rgba(255,255,255,.5);
+            letter-spacing: .06em;
+        }
+        .hours-time {
+            font-size: .8rem;
+            color: var(--gold);
+            text-align: right;
+        }
+        .hours-label {
+            grid-column: 1/-1;
+            font-size: .7rem;
+            color: rgba(212,168,67,.6);
+            letter-spacing: .15em;
+            text-transform: uppercase;
+            margin-bottom: .5rem;
+        }
+        .reservation-form {
+            background: #fff;
+            padding: 2.5rem;
+            border-radius: 2px;
+            border: 1px solid rgba(0,0,0,.07);
+        }
+        .reservation-form h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            color: var(--brown-dark);
+            margin-bottom: 1.5rem;
+        }
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label {
+            display: block;
+            font-size: .75rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: .4rem;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: .75rem 1rem;
+            border: 1px solid rgba(0,0,0,.1);
+            border-radius: 2px;
+            font-size: .9rem;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            background: var(--cream);
+            transition: border-color .3s;
+            outline: none;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--gold);
+        }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .btn-submit {
+            width: 100%;
+            padding: .9rem;
+            background: var(--brown-dark);
+            color: var(--gold);
+            border: none;
+            font-size: .85rem;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            border-radius: 2px;
+            margin-top: .5rem;
+            position: relative;
+            overflow: hidden;
+            transition: background .3s;
+        }
+        .btn-submit::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: var(--gold);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform .4s ease;
+            z-index: 0;
+        }
+        .btn-submit:hover::before { transform: scaleX(1); }
+        .btn-submit:hover { color: var(--brown-dark); }
+        .btn-submit span { position: relative; z-index: 1; }
+
+        /* ── VALIDATION ── */
+        .required-star { color: var(--orange); font-size: .85rem; }
+        .field-error {
+            display: none;
+            font-size: .75rem;
+            color: #c0392b;
+            margin-top: .3rem;
+            padding-left: .2rem;
+        }
+        .form-group.has-error input,
+        .form-group.has-error select,
+        .form-group.has-error textarea {
+            border-color: #e74c3c !important;
+            background: #fff8f8;
+        }
+        .form-group.has-error .field-error { display: block; }
+        .form-group.is-valid input,
+        .form-group.is-valid select {
+            border-color: #27ae60 !important;
+        }
+        #btn-submit:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        /* ── FOOTER NEW GEN ── */
+        footer {
+            background: #0D0804;
+            color: rgba(255,255,255,.6);
+            position: relative;
+            overflow: hidden;
+        }
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+        .footer-glow {
+            position: absolute;
+            width: 600px; height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse, rgba(139,69,19,.12) 0%, transparent 70%);
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+        .footer-top {
+            padding: 4rem 0 3rem;
+            border-bottom: 1px solid rgba(255,255,255,.06);
+        }
+        .footer-top-inner {
+            display: grid;
+            grid-template-columns: 1.8fr 1fr 1fr 1.2fr;
+            gap: 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        .footer-brand .logo {
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        .footer-brand p {
+            font-size: .85rem;
+            line-height: 1.75;
+            color: rgba(255,255,255,.45);
+            max-width: 260px;
+            margin-bottom: 1.8rem;
+        }
+        .footer-socials {
+            display: flex;
+            gap: .75rem;
+        }
+        .social-btn {
+            width: 36px; height: 36px;
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .9rem;
+            color: rgba(255,255,255,.5);
+            text-decoration: none;
+            transition: all .3s;
+        }
+        .social-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: rgba(212,168,67,.08);
+        }
+        .footer-col h5 {
+            font-size: .7rem;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,.9);
+            font-weight: 500;
+            margin-bottom: 1.4rem;
+        }
+        .footer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: .75rem;
+        }
+        .footer-links a {
+            color: rgba(255,255,255,.45);
+            text-decoration: none;
+            font-size: .85rem;
+            transition: color .25s;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+        .footer-links a::before {
+            content: '';
+            width: 0;
+            height: 1px;
+            background: var(--gold);
+            transition: width .3s;
+        }
+        .footer-links a:hover { color: var(--gold); }
+        .footer-links a:hover::before { width: 12px; }
+        .footer-newsletter label {
+            font-size: .75rem;
+            color: rgba(255,255,255,.5);
+            letter-spacing: .08em;
+            display: block;
+            margin-bottom: .6rem;
+        }
+        .newsletter-input {
+            display: flex;
+            gap: 0;
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 2px;
+            overflow: hidden;
+            transition: border-color .3s;
+        }
+        .newsletter-input:focus-within { border-color: var(--gold); }
+        .newsletter-input input {
+            flex: 1;
+            background: rgba(255,255,255,.04);
+            border: none;
+            padding: .65rem 1rem;
+            color: #fff;
+            font-size: .85rem;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+        }
+        .newsletter-input input::placeholder { color: rgba(255,255,255,.25); }
+        .newsletter-input button {
+            background: var(--gold);
+            border: none;
+            padding: .65rem 1rem;
+            color: var(--brown-dark);
+            font-size: .85rem;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            transition: background .3s;
+        }
+        .newsletter-input button:hover { background: var(--gold-light); }
+        .footer-trust {
+            margin-top: 1rem;
+            font-size: .72rem;
+            color: rgba(255,255,255,.25);
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+        }
+        .footer-mid {
+            padding: 1.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,.04);
+        }
+        .footer-mid-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            gap: 3rem;
+            align-items: center;
+        }
+        .footer-badge {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            padding: .7rem 1.2rem;
+            border: 1px solid rgba(212,168,67,.15);
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+        .footer-badge-icon { font-size: 1.3rem; }
+        .footer-badge-text {
+            font-size: .75rem;
+            color: rgba(255,255,255,.4);
+            line-height: 1.4;
+        }
+        .footer-badge-text strong { color: rgba(255,255,255,.8); display: block; font-weight: 500; }
+        .footer-bottom {
+            padding: 1.5rem 0;
+        }
+        .footer-bottom-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .footer-copy {
+            font-size: .78rem;
+            color: rgba(255,255,255,.25);
+        }
+        .footer-copy a { color: var(--gold); text-decoration: none; opacity: .7; }
+        .footer-legal {
+            display: flex;
+            gap: 1.5rem;
+        }
+        .footer-legal a {
+            font-size: .75rem;
+            color: rgba(255,255,255,.25);
+            text-decoration: none;
+            transition: color .3s;
+        }
+        .footer-legal a:hover { color: rgba(255,255,255,.6); }
+        .made-with {
+            font-size: .72rem;
+            color: rgba(255,255,255,.2);
+            display: flex;
+            align-items: center;
+            gap: .3rem;
+        }
+        .made-with span { color: var(--orange); }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* particle canvas */
+        #particles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: .4;
+        }
+
+        /* page progress */
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--brown-dark), var(--gold));
+            z-index: 9997;
+            width: 0%;
+            transition: width .1s;
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 900px) {
+            .stats-grid { grid-template-columns: repeat(2,1fr); }
+            .menu-grid { grid-template-columns: repeat(2,1fr); }
+            .about-grid { grid-template-columns: 1fr; }
+            .testimonials-grid { grid-template-columns: 1fr; }
+            .contact-grid { grid-template-columns: 1fr; }
+            .footer-top-inner { grid-template-columns: 1fr 1fr; }
+            .nav-links { display: none; }
+        }
+        @media (max-width: 600px) {
+            .menu-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2,1fr); }
+            .footer-bottom-inner { flex-direction: column; gap: 1rem; text-align: center; }
+            .footer-top-inner { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+<div class="progress-bar" id="progress"></div>
+<canvas id="particles"></canvas>
+
+<!-- NAV -->
+<header id="header">
+    <nav>
+        <div class="logo">Les <span>Délices</span> de Liel</div>
+        <ul class="nav-links">
+            <li><a href="#accueil">Accueil</a></li>
+            <li><a href="#menu">Menu</a></li>
+            <li><a href="#about">Histoire</a></li>
+            <li><a href="#testimonials">Avis</a></li>
+            <li><a href="#contact" class="nav-reserve">Réserver</a></li>
+        </ul>
+    </nav>
+</header>
+
+<!-- HERO -->
+<section id="accueil" class="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-grain"></div>
+    <div class="hero-content">
+        <div class="hero-badge">Brazzaville, Congo — Depuis 2024</div>
+        <h1 class="hero-title">
+            Saveurs<br>
+            <em>authentiques</em><br>
+            d'Afrique centrale
+        </h1>
+        <p class="hero-subtitle">Une expérience gastronomique qui célèbre le meilleur de la cuisine congolaise, préparée avec passion et ingrédients locaux.</p>
+        <div class="hero-actions">
+            <a href="#menu" class="btn-primary">Découvrir le menu</a>
+            <a href="#contact" class="btn-ghost">Faire une réservation →</a>
+        </div>
+    </div>
+    <div class="hero-scroll">
+        <div class="scroll-line"></div>
+        Défiler
+    </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+    <div class="marquee-track" id="marqueeTrack">
+        <div class="marquee-item"><span class="marquee-dot"></span>Cuisine congolaise traditionnelle</div>
+        <div class="marquee-item"><span class="marquee-dot"></span>Ingrédients frais et locaux</div>
+        <div class="marquee-item"><span class="marquee-dot"></span>Atmosphère chaleureuse</div>
+        <div class="marquee-item"><span class="marquee-dot"></span>Recettes de génération en génération</div>
+        <div class="marquee-item"><span class="marquee-dot"></span>Ouvert 7j/7 — 11h à 22h</div>
+        <div class="marquee-item"><span class="marquee-dot"></span>Cuisine congolaise traditionnelle</div>
+        <div class="marquee-item"><span class="marquee-dot"></span>Ingrédients frais et locaux</div>
+        <div class="marquee-item"><span class="marquee-dot"></span>Atmosphère chaleureuse</div>
+        <div class="marquee-item"><span class="marquee-dot"></span>Recettes de génération en génération</div>
+        <div class="marquee-item"><span class="marquee-dot"></span>Ouvert 7j/7 — 11h à 22h</div>
+    </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number"><span class="count" data-target="7">0</span><span class="stat-suffix">+</span></div>
+            <div class="stat-label">Années d'expérience</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number"><span class="count" data-target="24">0</span><span class="stat-suffix"></span></div>
+            <div class="stat-label">Plats au menu</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number"><span class="count" data-target="98">0</span><span class="stat-suffix">%</span></div>
+            <div class="stat-label">Clients satisfaits</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number"><span class="count" data-target="5000">0</span><span class="stat-suffix">+</span></div>
+            <div class="stat-label">Repas servis / mois</div>
+        </div>
+    </div>
+</div>
+
+<!-- MENU -->
+<section id="menu">
+    <div class="container">
+        <div class="menu-header">
+            <div>
+                <div class="section-eyebrow">Nos spécialités</div>
+                <h2 class="section-title">L'authenticité<br><em>dans chaque assiette</em></h2>
+            </div>
+            <div class="menu-filters">
+                <button class="filter-btn active">Tout</button>
+                <button class="filter-btn">Poissons</button>
+                <button class="filter-btn">Viandes</button>
+                <button class="filter-btn">Végétarien</button>
+            </div>
+        </div>
+
+        <div class="menu-grid">
+            <div class="menu-card">
+                <div class="menu-img-wrap">
+                    <img src="./pouletmayo.jpg" alt="Poulet MAYO">
+                    <div class="menu-card-overlay"></div>
+                </div>
+                <div class="menu-card-body">
+                    <h3>Poulet MAYO</h3>
+                    <p>Poulet grillé aux épices traditionnelles, accompagné de plantain et sauce tomate pimentée</p>
+                    <div class="menu-card-footer">
+                        <div class="menu-price">3 500 FCFA</div>
+                        <div class="menu-tag">Viande</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-card">
+                <div class="menu-img-wrap">
+                    <img src="./fumwba.jpeg" alt="Fumbwa">
+                    <div class="menu-card-overlay"></div>
+                </div>
+                <div class="menu-card-body">
+                    <h3>FOUMBOU</h3>
+                    <p>Plat traditionnel congolais aux feuilles de fumbwa, poisson fumé et pâte d'arachide</p>
+                    <div class="menu-card-footer">
+                        <div class="menu-price">4 000 FCFA</div>
+                        <div class="menu-tag">Végétarien</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-card">
+                <div class="menu-img-wrap">
+                    <img src="./saka_saka2.jpeg" alt="Saka Saka">
+                    <div class="menu-card-overlay"></div>
+                </div>
+                <div class="menu-card-body">
+                    <h3>Saka Saka</h3>
+                    <p>Feuilles de manioc pilées avec viande de bœuf, poisson salé et huile de palme</p>
+                    <div class="menu-card-footer">
+                        <div class="menu-price">3 200 FCFA</div>
+                        <div class="menu-tag">Spécialité</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-card">
+                <div class="menu-img-wrap">
+                    <img src="./ensemble.jpeg" alt="Makayabu">
+                    <div class="menu-card-overlay"></div>
+                </div>
+                <div class="menu-card-body">
+                    <h3>Poisson Braisé Makayabu</h3>
+                    <p>Poisson capitaine grillé aux aromates avec attiéké et légumes sautés</p>
+                    <div class="menu-card-footer">
+                        <div class="menu-price">4 500 FCFA</div>
+                        <div class="menu-tag">Poisson</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-card">
+                <div class="menu-img-wrap">
+                    <img src="./liboke.jpeg" alt="Liboke">
+                    <div class="menu-card-overlay"></div>
+                </div>
+                <div class="menu-card-body">
+                    <h3>Liboke de Poisson</h3>
+                    <p>Poisson cuit dans des feuilles de bananier avec légumes et épices locales</p>
+                    <div class="menu-card-footer">
+                        <div class="menu-price">3 800 FCFA</div>
+                        <div class="menu-tag">Poisson</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-card">
+                <div class="menu-img-wrap">
+                    <img src="./saka_saka.jpeg" alt="Thieboudienne">
+                    <div class="menu-card-overlay"></div>
+                </div>
+                <div class="menu-card-body">
+                    <h3>Thieboudienne</h3>
+                    <p>Riz au poisson avec légumes variés dans une sauce tomate savoureuse et épicée</p>
+                    <div class="menu-card-footer">
+                        <div class="menu-price">4 200 FCFA</div>
+                        <div class="menu-tag">Poisson</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-card">
+                <div class="menu-img-wrap">
+                    <img src="./madessus.jpeg" alt="Haricot">
+                    <div class="menu-card-overlay"></div>
+                </div>
+                <div class="menu-card-body">
+                    <h3>Haricot</h3>
+                    <p>Ragoût de haricots mijotés avec épices locales, servi avec riz ou foutou</p>
+                    <div class="menu-card-footer">
+                        <div class="menu-price">4 500 FCFA</div>
+                        <div class="menu-tag">Végétarien</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-card">
+                <div class="menu-img-wrap">
+                    <img src="./mouabe.jpeg" alt="Mouaba">
+                    <div class="menu-card-overlay"></div>
+                </div>
+                <div class="menu-card-body">
+                    <h3>Mouaba</h3>
+                    <p>Sauce onctueuse à l'huile de palme avec viande fumée et légumes du marché</p>
+                    <div class="menu-card-footer">
+                        <div class="menu-price">4 500 FCFA</div>
+                        <div class="menu-tag">Viande</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-card">
+                <div class="menu-img-wrap">
+                    <img src="./makemba.jpeg" alt="Bananes">
+                    <div class="menu-card-overlay"></div>
+                </div>
+                <div class="menu-card-body">
+                    <h3>Bananes Makemba</h3>
+                    <p>Plantains grillés caramélisés aux épices, servis chauds en accompagnement ou dessert</p>
+                    <div class="menu-card-footer">
+                        <div class="menu-price">4 500 FCFA</div>
+                        <div class="menu-tag">Végétarien</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+    <div class="container">
+        <div class="about-grid">
+            <div class="about-img-wrap">
+                <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80" alt="Intérieur du restaurant">
+                <div class="about-img-accent"></div>
+                <div class="about-year">2018</div>
+            </div>
+            <div class="about-text">
+                <div class="section-eyebrow">Notre histoire</div>
+                <h2 class="section-title">Une passion<br><em>transmise</em></h2>
+                <div class="about-body">
+                    <p>Depuis 2018, Les Délices de Liel vous fait découvrir les saveurs authentiques de l'Afrique centrale au cœur de Brazzaville. Notre restaurant familial perpétue les traditions culinaires congolaises avec des recettes transmises de génération en génération.</p>
+                    <p>Chaque plat est préparé avec amour en utilisant des ingrédients frais et locaux. Notre équipe de cuisiniers expérimentés maîtrise parfaitement l'art de la cuisine africaine traditionnelle.</p>
+                    <p>Venez vivre une expérience gastronomique unique dans une atmosphère chaleureuse et conviviale, où chaque repas devient un moment de partage et de découverte culturelle.</p>
+                </div>
+                <div class="about-values">
+                    <div class="about-value">
+                        <div class="about-value-num">100%</div>
+                        <div class="about-value-label">Local</div>
+                    </div>
+                    <div class="about-value">
+                        <div class="about-value-num">7j</div>
+                        <div class="about-value-label">sur 7</div>
+                    </div>
+                    <div class="about-value">
+                        <div class="about-value-num">★ 4.9</div>
+                        <div class="about-value-label">Note client</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+    <div class="container">
+        <div class="section-eyebrow">Ce qu'ils disent</div>
+        <h2 class="section-title">Avis de nos <em>fidèles clients</em></h2>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="stars">★★★★★</div>
+                <div class="testimonial-quote">"</div>
+                <p class="testimonial-text">Le Saka Saka est exactement comme ma grand-mère le préparait. Un voyage culinaire inoubliable, une saveur profonde et authentique que je recommande chaleureusement.</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">DL</div>
+                    <div>
+                        <div class="author-name">Dornas LOUZOLO</div>
+                        <div class="author-loc">Brazzaville</div>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="stars">★★★★★</div>
+                <div class="testimonial-quote">"</div>
+                <p class="testimonial-text">Le meilleur Liboke de Brazzaville, sans hésitation. L'atmosphère du restaurant est chaleureuse, le service attentionné. J'y reviens chaque semaine avec toute ma famille.</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">GK</div>
+                    <div>
+                        <div class="author-name">Gloire NKOMBO</div>
+                        <div class="author-loc">Poto-Poto</div>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="stars">★★★★★</div>
+                <div class="testimonial-quote">"</div>
+                <p class="testimonial-text">En visite à Brazza, j'ai eu la chance de dîner ici. Un vrai coup de cœur pour le Foumbou — des saveurs qui transportent l'âme. Un endroit magique et sincère.</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">SM</div>
+                    <div>
+                        <div class="author-name">Stefi MAKOSSO</div>
+                        <div class="author-loc">Pointe Noire, Congo</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+    <div class="container">
+        <div class="section-eyebrow">Venez nous voir</div>
+        <h2 class="section-title">Réserver une <em>table</em></h2>
+        <div class="contact-grid">
+            <div class="contact-info">
+                <div class="contact-card">
+                    <div class="contact-icon">📍</div>
+                    <div>
+                        <h4>Adresse</h4>
+                        <p>Avenue Félix Éboué, Quartier Poto-Poto<br>Brazzaville, République du Congo</p>
+                    </div>
+                </div>
+                <div class="contact-card">
+                    <div class="contact-icon">📞</div>
+                    <div>
+                        <h4>Téléphone</h4>
+                        <p>+242 06 123 45 67<br>+242 05 987 65 43</p>
+                    </div>
+                </div>
+                <div class="contact-card">
+                    <div class="contact-icon">✉️</div>
+                    <div>
+                        <h4>Email</h4>
+                        <p>contact@delicesliel.cg<br>reservation@delicesliel.cg</p>
+                    </div>
+                </div>
+                <div class="hours-grid">
+                    <div class="hours-label">Horaires d'ouverture</div>
+                    <div class="hours-day">Lundi — Vendredi</div><div class="hours-time">11h00 – 22h00</div>
+                    <div class="hours-day">Samedi — Dimanche</div><div class="hours-time">10h00 – 23h00</div>
+                </div>
+            </div>
+            <div class="reservation-form">
+                <h3>Faire une réservation</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Prénom <span class="required-star">*</span></label>
+                        <input type="text" id="f-prenom" placeholder="Jean-Pierre" autocomplete="given-name">
+                        <span class="field-error" id="err-prenom">Veuillez entrer votre prénom</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Nom <span class="required-star">*</span></label>
+                        <input type="text" id="f-nom" placeholder="Nzamba" autocomplete="family-name">
+                        <span class="field-error" id="err-nom">Veuillez entrer votre nom</span>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date <span class="required-star">*</span></label>
+                        <input type="date" id="f-date">
+                        <span class="field-error" id="err-date">Veuillez choisir une date</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre de personnes <span class="required-star">*</span></label>
+                        <select id="f-personnes">
+                            <option value="">— Choisir —</option>
+                            <option value="1 personne">1 personne</option>
+                            <option value="2 personnes">2 personnes</option>
+                            <option value="3 personnes">3 personnes</option>
+                            <option value="4 personnes">4 personnes</option>
+                            <option value="5+ personnes">5+ personnes</option>
+                        </select>
+                        <span class="field-error" id="err-personnes">Veuillez choisir le nombre de personnes</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Téléphone <span class="required-star">*</span></label>
+                    <input type="tel" id="f-tel" placeholder="+242 06 000 00 00" autocomplete="tel">
+                    <span class="field-error" id="err-tel">Veuillez entrer votre numéro de téléphone</span>
+                </div>
+                <div class="form-group">
+                    <label>Email <span class="required-star">*</span></label>
+                    <input type="email" id="f-email" placeholder="vous@email.com" autocomplete="email">
+                    <span class="field-error" id="err-email">Veuillez entrer un email valide</span>
+                </div>
+                <div class="form-group">
+                    <label>Message (optionnel)</label>
+                    <textarea rows="3" id="f-message" placeholder="Allergies, occasion spéciale..."></textarea>
+                </div>
+                <button class="btn-submit" id="btn-submit"><span id="btn-label">Confirmer la réservation</span></button>
+                <div id="form-success" style="display:none; margin-top:1rem; padding:.9rem 1rem; background:#eaf7ee; border:1px solid #a3d9b1; border-radius:2px; color:#1a6630; font-size:.88rem;">
+                    ✓ Réservation envoyée ! Nous vous confirmons votre table très bientôt.
+                </div>
+                <div id="form-error-global" style="display:none; margin-top:1rem; padding:.9rem 1rem; background:#fdecea; border:1px solid #f5a8a5; border-radius:2px; color:#932020; font-size:.88rem;">
+                    Une erreur est survenue. Veuillez réessayer ou nous appeler directement.
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER  -->
+<footer>
+    <div class="footer-glow"></div>
+
+    <div class="footer-top">
+        <div class="footer-top-inner">
+            <!-- Brand -->
+            <div class="footer-brand">
+                <span class="logo">Les <span>Délices</span> de Liel</span>
+                <p>Le meilleur de la gastronomie congolaise vous attend au cœur de Brazzaville. Venez partager un moment authentique autour des saveurs d'Afrique centrale.</p>
+                <div class="footer-socials">
+                    <a href="#" class="social-btn" title="Facebook">f</a>
+                    <a href="#" class="social-btn" title="Instagram">ig</a>
+                    <a href="#" class="social-btn" title="WhatsApp">wa</a>
+                    <a href="#" class="social-btn" title="TikTok">tt</a>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="footer-col">
+                <h5>Navigation</h5>
+                <ul class="footer-links">
+                    <li><a href="#accueil">Accueil</a></li>
+                    <li><a href="#menu">Notre menu</a></li>
+                    <li><a href="#about">Notre histoire</a></li>
+                    <li><a href="#testimonials">Avis clients</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+
+            <!-- Info -->
+            <div class="footer-col">
+                <h5>Informations</h5>
+                <ul class="footer-links">
+                    <li><a href="#">Réserver une table</a></li>
+                    <li><a href="#">Événements privés</a></li>
+                    <li><a href="#">Traiteur</a></li>
+                    <li><a href="#">Carte cadeaux</a></li>
+                    <li><a href="#">FAQ</a></li>
+                </ul>
+            </div>
+
+            <!-- Newsletter -->
+            <div class="footer-col footer-newsletter">
+                <h5>Restez informé</h5>
+                <label>Recevez nos offres et actualités</label>
+                <div class="newsletter-input">
+                    <input type="email" placeholder="votre@email.com">
+                    <button>→</button>
+                </div>
+                <div class="footer-trust">🔒 Vos données restent confidentielles</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-mid">
+        <div class="footer-mid-inner">
+            <div class="footer-badge">
+                <div class="footer-badge-icon"></div>
+                <div class="footer-badge-text">
+                    <strong>Meilleur restaurant africain</strong>
+                    Brazzaville Choice Awards 2024
+                </div>
+            </div>
+            <div class="footer-badge">
+                
+                <div class="footer-badge-text">
+                    <strong>100% produits locaux</strong>
+                    Approvisionnement responsable
+                </div>
+            </div>
+            <div class="footer-badge">
+                <div class="footer-badge-icon"></div>
+                <div class="footer-badge-text">
+                    <strong>Note 4.9 / 5</strong>
+                    Basé sur 847 avis clients
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <div class="footer-bottom-inner">
+            <p class="footer-copy">© 2024 <a href="#">Les Délices de Liel</a>. Tous droits réservés.</p>
+            <div class="footer-legal">
+                <a href="#">Mentions légales</a>
+                <a href="#">Confidentialité</a>
+                <a href="#">CGU</a>
+            </div>
+            <p class="made-with">Fait avec à Brazzaville</p>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.botpress.cloud/webchat/v2.5/inject.js"></script>
+<script src="https://files.bpcontent.cloud/2025/05/23/04/20250523040053-KWO9K40B.js"></script>
+
+<script>
+/* ── CURSOR ── */
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+});
+(function animRing() {
+    rx += (mx - rx) * .12;
+    ry += (my - ry) * .12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+})();
+document.querySelectorAll('a, button, .menu-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+        cursor.style.width = '20px'; cursor.style.height = '20px';
+        ring.style.width = '56px'; ring.style.height = '56px';
+    });
+    el.addEventListener('mouseleave', () => {
+        cursor.style.width = '10px'; cursor.style.height = '10px';
+        ring.style.width = '36px'; ring.style.height = '36px';
+    });
+});
+
+/* ── PROGRESS BAR ── */
+const progress = document.getElementById('progress');
+window.addEventListener('scroll', () => {
+    const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+    progress.style.width = pct + '%';
+});
+
+/* ── HEADER SCROLL ── */
+const header = document.getElementById('header');
+window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* ── HERO BG PARALLAX & LOAD ── */
+const heroBg = document.getElementById('heroBg');
+setTimeout(() => heroBg.classList.add('loaded'), 100);
+window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    heroBg.style.transform = `scale(1) translateY(${y * 0.25}px)`;
+});
+
+/* ── INTERSECTION OBSERVER (menu cards, etc.) ── */
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+            setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        }
+    });
+}, { threshold: 0.1 });
+document.querySelectorAll('.menu-card').forEach(el => observer.observe(el));
+
+/* ── COUNT UP ── */
+const countObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const el = e.target;
+        const target = +el.dataset.target;
+        const duration = 1800;
+        const step = target / (duration / 16);
+        let current = 0;
+        const timer = setInterval(() => {
+            current = Math.min(current + step, target);
+            el.textContent = Math.floor(current).toLocaleString('fr-FR');
+            if (current >= target) clearInterval(timer);
+        }, 16);
+        countObserver.unobserve(el);
+    });
+}, { threshold: 0.5 });
+document.querySelectorAll('.count').forEach(el => countObserver.observe(el));
+
+/* ── SMOOTH NAV ── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+/* ── FILTER BUTTONS ── */
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        const filter = this.textContent.trim().toLowerCase();
+        document.querySelectorAll('.menu-card').forEach(card => {
+            const tag = card.querySelector('.menu-tag')?.textContent.toLowerCase() || '';
+            const show = filter === 'tout' ||
+                (filter === 'poissons' && tag.includes('poisson')) ||
+                (filter === 'viandes' && tag.includes('viande')) ||
+                (filter === 'végétarien' && tag.includes('végétarien'));
+            card.style.opacity = show ? '1' : '0.25';
+            card.style.filter = show ? 'none' : 'grayscale(80%)';
+        });
+    });
+});
+
+/* ── PARTICLES ── */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+const particles = Array.from({ length: 40 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.5 + 0.3,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3,
+    alpha: Math.random() * 0.4 + 0.1,
+}));
+function drawParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(212, 168, 67, ${p.alpha})`;
+        ctx.fill();
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.y > canvas.height) p.y = 0;
+    });
+    requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+/* ── RESERVATION FORM — EmailJS ── */
+(function() {
+    const EMAILJS_PUBLIC_KEY  = 'LoCEqVHJKjkOF3i9p'; 
+    const EMAILJS_SERVICE_ID  = 'service_b2yt1p5';   
+    const EMAILJS_TEMPLATE_ID = 'template_x9b8usl';  
+
+    emailjs.init(EMAILJS_PUBLIC_KEY);
+
+    const btn    = document.getElementById('btn-submit');
+    const label  = document.getElementById('btn-label');
+    const ok     = document.getElementById('form-success');
+    const errGlb = document.getElementById('form-error-global');
+
+    /* ── helpers ── */
+    function getField(id) { return document.getElementById(id); }
+
+    function validate(id, errId, checkFn) {
+        const el  = getField(id);
+        const grp = el.closest('.form-group');
+        const ok  = checkFn(el.value.trim());
+        grp.classList.toggle('has-error', !ok);
+        grp.classList.toggle('is-valid',   ok);
+        return ok;
+    }
+
+    function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+    /* ── live clear-on-type ── */
+    ['f-prenom','f-nom','f-date','f-personnes','f-tel','f-email'].forEach(id => {
+        const el = getField(id);
+        el.addEventListener('input', () => {
+            el.closest('.form-group').classList.remove('has-error','is-valid');
+        });
+    });
+
+    /* ── format date lisible ── */
+    function formatDate(val) {
+        if (!val) return '';
+        const [y, m, d] = val.split('-');
+        return `${d}/${m}/${y}`;
+    }
+
+    /* ── submit ── */
+    btn.addEventListener('click', function() {
+        ok.style.display     = 'none';
+        errGlb.style.display = 'none';
+
+        const v1 = validate('f-prenom',    'err-prenom',    v => v.length >= 2);
+        const v2 = validate('f-nom',       'err-nom',       v => v.length >= 2);
+        const v3 = validate('f-date',      'err-date',      v => v !== '');
+        const v4 = validate('f-personnes', 'err-personnes', v => v !== '');
+        const v5 = validate('f-tel',       'err-tel',       v => v.length >= 6);
+        const v6 = validate('f-email',     'err-email',     v => isEmail(v));
+
+        if (!(v1 && v2 && v3 && v4 && v5 && v6)) {
+            // Scroll to first error
+            const firstErr = document.querySelector('.form-group.has-error');
+            if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+
+        /* ── envoi EmailJS ── */
+        btn.disabled = true;
+        label.textContent = 'Envoi en cours…';
+
+        const params = {
+            to_email  : 'lielmakoss602@gmail.com',
+            prenom    : getField('f-prenom').value.trim(),
+            nom       : getField('f-nom').value.trim(),
+            date_resa : formatDate(getField('f-date').value),
+            personnes : getField('f-personnes').value,
+            telephone : getField('f-tel').value.trim(),
+            email_client : getField('f-email').value.trim(),
+            message   : getField('f-message').value.trim() || '(aucun message)',
+        };
+
+        emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, params)
+            .then(() => {
+                label.textContent  = '✓ Réservation confirmée !';
+                btn.style.background = '#2d7d46';
+                btn.style.color      = '#fff';
+                ok.style.display     = 'block';
+                // Vider les champs
+                ['f-prenom','f-nom','f-date','f-personnes','f-tel','f-email','f-message'].forEach(id => {
+                    const el = getField(id);
+                    el.value = el.tagName === 'SELECT' ? '' : '';
+                    el.closest('.form-group').classList.remove('is-valid','has-error');
+                });
+                setTimeout(() => {
+                    label.textContent  = 'Confirmer la réservation';
+                    btn.style.background = '';
+                    btn.style.color      = '';
+                    btn.disabled = false;
+                }, 5000);
+            })
+            .catch(() => {
+                errGlb.style.display = 'block';
+                label.textContent    = 'Confirmer la réservation';
+                btn.disabled = false;
+            });
+    });
+})();
+</script>
+</body>
+</html>
